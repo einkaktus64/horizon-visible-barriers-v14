@@ -46,74 +46,34 @@ jobs:
           ${{ runner.os }}-cargo-
 
     - name: Install Horizon toolchain
-      timeout-minutes: 10
+      timeout-minutes: 15
       run: |
-        set -e
-        echo "::group::Installing cargo-horizon-mod..."
+        echo "::group::Installing cargo-horizon-mod from GitLab..."
         mkdir -p ~/.cargo/bin
         
-        # Try installing from GitLab (may be slow due to Cloudflare/DDoS protection)
-        if cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod 2>&1 | tail -5; then
-          echo "Installation successful"
-        else
-          echo "::warning::GitLab install failed, trying alternative..."
-          # Try without --locked in case there are dependency issues
-          cargo install --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod 2>&1 | tail -5 || true
-        fi
-        echo "::endgroup::"
+        # Install from GitLab - this may take several minutes due to Cloudflare protection
+        cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
         
-        # Verify install
-        if command -v cargo-horizon-mod &> /dev/null; then
-          cargo-horizon-mod --version
-        elif command -v horizon-mod &> /dev/null; then
-          horizon-mod --version
-        else
-          echo "::warning::cargo-horizon-mod not found, will try cargo horizon-mod directly"
-          cargo horizon-mod --version || true
-        fi
+        echo "::endgroup::"
+        echo "Verifying installation..."
+        cargo-horizon-mod --version
 
     - name: Build mod for stable Horizon
       run: |
-        set -e
         cd horizon-visible-barriers
-        
-        # Try using cargo horizon-mod first
-        if cargo horizon-mod --version 2>/dev/null; then
-          cargo horizon-mod build --target stable
-        # Try cargo-horizon-mod binary
-        elif command -v cargo-horizon-mod &> /dev/null; then
-          cargo-horizon-mod build --target stable
-        # Fallback to cargo build
-        else
-          echo "::warning::Using cargo build directly as fallback"
-          cargo build --target-dir target/stable --release
-          # Copy the binary as the "hmod" for now
-          mkdir -p target/stable
-          # Note: This is a placeholder - proper hmod needs horizon-mod tool
-          echo "Build complete (use cargo horizon-mod for proper hmod)" > target/stable/README.txt
-        fi
+        cargo-horizon-mod build --target stable
 
     - name: Upload stable build artifact
       uses: actions/upload-artifact@v4
       with:
         name: horizon-visible-barriers-stable
         path: horizon-visible-barriers/target/stable/*.hmod
-        if-no-files-found: warn
-      continue-on-error: true
+        if-no-files-found: error
 
     - name: Build mod for nightly Horizon
       run: |
-        set -e
         cd horizon-visible-barriers
-        
-        # Try various tools
-        if cargo horizon-mod --version 2>/dev/null; then
-          cargo horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
-        elif command -v cargo-horizon-mod &> /dev/null; then
-          cargo-horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
-        else
-          echo "Nightly build skipped - horizon-mod tool not available"
-        fi
+        cargo-horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
 
     - name: Upload nightly build artifact
       uses: actions/upload-artifact@v4
@@ -121,19 +81,14 @@ jobs:
         name: horizon-visible-barriers-nightly
         path: horizon-visible-barriers/target/nightly/*.hmod
         if-no-files-found: warn
-      continue-on-error: true
 
     - name: Generate build manifest
       run: |
         echo '# Build Manifest' > BUILD.md
         echo '' >> BUILD.md
         echo '## Latest Build' >> BUILD.md
-        if [ -f horizon-visible-barriers/target/stable/*.hmod ]; then
-          ls -la horizon-visible-barriers/target/stable/*.hmod >> BUILD.md
-        fi
-        if [ -f horizon-visible-barriers/target/nightly/*.hmod ]; then
-          ls -la horizon-visible-barriers/target/nightly/*.hmod >> BUILD.md
-        fi
+        ls -la horizon-visible-barriers/target/stable/*.hmod 2>/dev/null >> BUILD.md || true
+        ls -la horizon-visible-barriers/target/nightly/*.hmod 2>/dev/null >> BUILD.md || true
 
     - name: Create release (on tag)
       if: startsWith(github.ref, 'refs/tags/v')
