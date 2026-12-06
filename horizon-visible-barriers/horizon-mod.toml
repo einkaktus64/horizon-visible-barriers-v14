@@ -8,12 +8,5 @@ homepage = "https://github.com/AmyMialeeMods/visible-barriers"
 issues = "https://github.com/AmyMialeeMods/visible-barriers/issues"
 api = "0.2"
 side = "client"
-capabilities = []
-
-# Keybinds are registered dynamically in code
-# The mod provides:
-# - Toggle visibility of barrier blocks
-# - Fullbright toggle
-# - Zoom (hold key + scroll)
-# - Forced time controls
-# - Forced weather controls
+# This is a native code mod that needs game access for rendering and world manipulation
+capabilities = ["game"]
