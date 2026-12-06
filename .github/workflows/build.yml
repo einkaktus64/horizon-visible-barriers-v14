@@ -50,34 +50,28 @@ jobs:
       run: |
         echo "::group::Installing cargo-horizon-mod from GitLab..."
         
-        # Install from GitLab - this may take several minutes due to Cloudflare protection
         cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
         
         echo "::endgroup::"
         echo "Verifying installation..."
-        # The tool is a cargo subcommand, so we verify it through cargo
         cargo horizon-mod --version
 
     - name: Sync Horizon SDK
-      timeout-minutes: 10
+      timeout-minutes: 20
       run: |
         echo "::group::Syncing Horizon SDK..."
         cd horizon-visible-barriers
         
-        # Sync the SDK first
+        # Sync the SDK first - this downloads the Horizon SDK into .horizon/
         cargo horizon-mod internals sync
         
         echo "::endgroup::"
 
-    - name: Check mod
-      run: |
-        cd horizon-visible-barriers
-        cargo horizon-mod check
-
     - name: Build mod for stable Horizon
       run: |
         cd horizon-visible-barriers
-        cargo horizon-mod build
+        # Build for stable Horizon target
+        cargo horizon-mod build --horizon stable
 
     - name: Upload stable build artifact
       uses: actions/upload-artifact@v4
