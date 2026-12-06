@@ -49,19 +49,19 @@ jobs:
       timeout-minutes: 15
       run: |
         echo "::group::Installing cargo-horizon-mod from GitLab..."
-        mkdir -p ~/.cargo/bin
         
         # Install from GitLab - this may take several minutes due to Cloudflare protection
         cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
         
         echo "::endgroup::"
         echo "Verifying installation..."
-        cargo-horizon-mod --version
+        # The tool is a cargo subcommand, so we verify it through cargo
+        cargo horizon-mod --version
 
     - name: Build mod for stable Horizon
       run: |
         cd horizon-visible-barriers
-        cargo-horizon-mod build --target stable
+        cargo horizon-mod build --target stable
 
     - name: Upload stable build artifact
       uses: actions/upload-artifact@v4
@@ -73,7 +73,7 @@ jobs:
     - name: Build mod for nightly Horizon
       run: |
         cd horizon-visible-barriers
-        cargo-horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
+        cargo horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
 
     - name: Upload nightly build artifact
       uses: actions/upload-artifact@v4
