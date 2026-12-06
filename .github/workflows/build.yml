@@ -74,7 +74,7 @@ jobs:
         cargo horizon-mod --version
 
     - name: Try alternative install method
-      if: failure() && steps[Install Horizon toolchain].outcome == 'failure'
+      if: failure() && steps['Install Horizon toolchain'].outcome == 'failure'
       run: |
         echo "::group::Trying alternative method..."
         mkdir -p ~/.cargo/bin
