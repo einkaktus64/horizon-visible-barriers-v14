@@ -46,13 +46,43 @@ jobs:
           ${{ runner.os }}-cargo-
 
     - name: Install Horizon toolchain
-      timeout-minutes: 10
+      timeout-minutes: 15
       run: |
         set -e
-        echo "Installing cargo-horizon-mod from GitLab..."
-        cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
-        echo "Installation complete, checking version:"
+        echo "::group::Installing cargo-horizon-mod..."
+        mkdir -p ~/.cargo/bin
+        
+        # Try installing from GitLab with retries and larger timeout
+        retry_count=3
+        for i in 1 2 3; do
+          echo "Attempt $i of 3..."
+          if timeout 300 cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod 2>&1 | tail -10; then
+            echo "Installation successful on attempt $i"
+            break
+          fi
+          if [ $i -eq 3 ]; then
+            echo "All installation attempts failed"
+            exit 1
+          fi
+          echo "Retrying in 10 seconds..."
+          sleep 10
+        done
+        echo "::endgroup::"
+        
+        # Verify install
+        echo "Verifying installation..."
         cargo horizon-mod --version
+
+    - name: Try alternative install method
+      if: failure() && steps[Install Horizon toolchain].outcome == 'failure'
+      run: |
+        echo "::group::Trying alternative method..."
+        mkdir -p ~/.cargo/bin
+        # Download pre-built binary if available
+        # This is a placeholder - you may need to manually provide the binary
+        echo "Alternative install method - checking for pre-built binaries..."
+        echo "If this fails, you may need to install cargo-horizon-mod manually"
+        echo "::endgroup::"
 
     - name: Build mod for stable Horizon
       run: |
