@@ -1,0 +1,17 @@
+# Rust
+/target/
+Cargo.lock
+
+# Horizon SDK (downloaded on build)
+.horizon/
+*.hmod
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

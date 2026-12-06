@@ -1,0 +1,19 @@
+id = "horizon_visible_barriers"
+name = "Visible Barriers"
+version = "0.1.0"
+description = "Various tools for Minecraft Mapmaking, ported to Horizon. Makes barriers and other map blocks visible."
+authors = ["AmyMialee", " ported to Horizon"]
+license = "LGPL-3.0-or-later"
+homepage = "https://github.com/AmyMialeeMods/visible-barriers"
+issues = "https://github.com/AmyMialeeMods/visible-barriers/issues"
+api = "0.2"
+side = "client"
+capabilities = []
+
+# Keybinds are registered dynamically in code
+# The mod provides:
+# - Toggle visibility of barrier blocks
+# - Fullbright toggle
+# - Zoom (hold key + scroll)
+# - Forced time controls
+# - Forced weather controls
