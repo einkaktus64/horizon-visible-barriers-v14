@@ -47,11 +47,12 @@ jobs:
 
     - name: Install Horizon toolchain
       run: |
-        # Install the cargo horizon-mod tool
-        cargo install --git https://github.com/horizon-rust/horizon-tools --locked
+        # Install horizon-mod via cargo from gitlab (public repo)
+        cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
 
     - name: Build mod for stable Horizon
       run: |
+        cd horizon-visible-barriers
         cargo horizon-mod build --target stable
 
     - name: Upload stable build artifact
@@ -64,6 +65,7 @@ jobs:
 
     - name: Build mod for nightly Horizon
       run: |
+        cd horizon-visible-barriers
         cargo horizon-mod build --target nightly || echo "Nightly build may not be available for this version"
 
     - name: Upload nightly build artifact
