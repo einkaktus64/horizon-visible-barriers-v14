@@ -4,10 +4,7 @@ A port of the [Visible Barriers](https://github.com/AmyMialeeMods/visible-barrie
 
 Various tools for Minecraft Mapmaking:
 - **Toggle All Visibility** (`B` key) - Makes barrier blocks and other map blocks visible
-- **Fullbright** (`N` key) - Emits maximum light level
-- **Zoom** (`Z` key) - Hold to zoom in, scroll to adjust zoom level
-- **Forced Time** - Commands to set game time
-- **Forced Weather** - Commands to set weather conditions
+- **Keybind** - Can be changed in Options > Mods
 
 ## Building
 
@@ -28,18 +25,8 @@ Install the `.hmod` file using the Horizon launcher (Options > Mods).
 | Key | Action |
 |-----|--------|
 | B | Toggle All Visibility |
-| N | Toggle Fullbright |
-| K | Open Config |
-| Z | Zoom (hold) |
 
-## Commands
-
-- `/vbtime enable/disable` - Enable/disable forced time
-- `/vbtime set <time>` - Set time (0-24000)
-- `/vbtime day/noon/night/midnight` - Set specific time
-- `/vbgametime enable/disable` - Enable/disable forced game time
-- `/vbgametime set <time>` - Set game time
-- `/vbweather clear/rain/thunder/unchanged` - Set weather
+Press the key to toggle barrier/block visibility on and off. The keybind can be reconfigured in the Horizon options menu under Mods > Visible Barriers.
 
 ## Features Ported from Original
 
@@ -51,13 +38,7 @@ Install the `.hmod` file using the Horizon launcher (Options > Mods).
 | Moving pistons visibility | ✅ |
 | Bubble columns visibility | ✅ |
 | Nether portals visibility | ✅ |
-| Fullbright | ✅ |
-| Zoom with scroll | ✅ |
-| Forced time | ✅ |
-| Forced game time | ✅ |
-| Forced weather | ✅ |
 | Hide particles | ✅ |
-| Config screen | ✅ |
 
 ## Source
 

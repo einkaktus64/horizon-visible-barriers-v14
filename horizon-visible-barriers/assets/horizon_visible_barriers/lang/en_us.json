@@ -2,32 +2,10 @@
   "visible_barriers.title": "Visible Barriers",
   "visible_barriers.settings.visibility": "All Visibility",
   "visible_barriers.settings.visibility.desc": "Makes barrier blocks and other map blocks visible",
-  "visible_barriers.settings.fullbright": "Fullbright",
-  "visible_barriers.settings.fullbright.desc": "Emits maximum light level",
   "visible_barriers.settings.hideParticles": "Hide Particles",
   "visible_barriers.settings.hideParticles.desc": "Hides particles when enabled",
-  "visible_barriers.settings.baseZoom": "Base Zoom",
-  "visible_barriers.settings.baseZoom.desc": "Starting zoom level when holding zoom key",
-  "visible_barriers.settings.forcedTimeEnabled": "Forced Time",
-  "visible_barriers.settings.forcedTimeEnabled.desc": "Override the current time",
-  "visible_barriers.settings.forcedTime": "Time",
-  "visible_barriers.settings.forcedTime.desc": "The game time to set (0-24000)",
-  "visible_barriers.settings.forcedGameTimeEnabled": "Forced Game Time",
-  "visible_barriers.settings.forcedGameTimeEnabled.desc": "Override the game progression time",
-  "visible_barriers.settings.forcedGameTime": "Game Time",
-  "visible_barriers.settings.forcedGameTime.desc": "The game time to set (0-24000)",
-  "visible_barriers.settings.forcedWeather": "Weather",
-  "visible_barriers.settings.forcedWeather.desc": "Override the current weather",
-  "visible_barriers.settings.zoomScroll": "Zoom Scroll",
-  "visible_barriers.settings.zoomScroll.desc": "Amount to change zoom per scroll tick",
-  
+
   "key.horizon_visible_barriers.visibility": "Toggle All Visibility",
-  "key.horizon_visible_barriers.fullbright": "Toggle Fullbright",
-  "key.horizon_visible_barriers.config": "Open Config",
-  "key.horizon_visible_barriers.zoom": "Zoom",
-  
-  "chat.horizon_visible_barriers.visibility": "Visibility: %s",
-  "chat.horizon_visible_barriers.fullbright": "Fullbright: %s",
-  "chat.horizon_visible_barriers.time": "Forced Time: %s",
-  "chat.horizon_visible_barriers.weather": "Weather: %s"
+
+  "chat.horizon_visible_barriers.visibility": "Visibility: %s"
 }

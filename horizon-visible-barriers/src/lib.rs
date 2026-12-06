@@ -2,10 +2,7 @@
 //!
 //! This mod provides tools for Minecraft mapmakers and playtesters:
 //! - Toggle visibility of barrier blocks
-//! - Zoom controls
-//! - Fullbright
-//! - Forced time controls
-//! - Forced weather controls
+//! - Keybind can be changed in Options > Mods
 
 #![allow(unused)]
 
@@ -32,7 +29,7 @@ use settings::{get_bool, get_float, set_bool, set_float, set_int, SettingKey};
 // ============================================================================
 
 mod keybinds;
-use keybinds::{handle_input_key, handle_mouse_scroll, register_keybinds};
+use keybinds::register_keybinds;
 
 // ============================================================================
 // Block visibility utilities
@@ -108,8 +105,8 @@ impl Hooks for VisibleBarriers {
         host: &mut dyn ClientHost,
         _event: &mut mod_api::ClientTickPostEvent,
     ) {
-        let world = World::new(&*host);
-        keybinds::tick(&world, host);
+        let _world = World::new(&*host);
+        // Keybinds are handled via input_key events
     }
 
     fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>) {
@@ -119,29 +116,7 @@ impl Hooks for VisibleBarriers {
     }
 
     fn input_key(&self, host: &mut dyn ClientHost, event: &mut InputKeyEvent<'_>) {
-        handle_input_key(host, event);
-    }
-
-    fn mouse_scrolling(
-        &self,
-        host: &mut dyn ClientHost,
-        event: &mut MouseScrollingEvent,
-    ) -> mod_api::Flow {
-        handle_mouse_scroll(host, event);
-        mod_api::Flow::Continue
-    }
-
-    fn gui_render_post(&self, _host: &dyn ClientHost, _event: &mut GuiRenderPostEvent<'_>) {
-        // Render zoom overlay if needed
-    }
-
-    fn world_tick_post(&self, _host: &mut dyn ClientHost, world: &mut mod_api::World) {
-        // Apply forced time and weather
-        let time_enabled = get_bool(SettingKey::ForcedTimeEnabled);
-        if time_enabled {
-            let time = get_int(SettingKey::ForcedTime) as i32;
-            world.set_time(GameTime(time as i64));
-        }
+        keybinds::handle_input_key(host, event);
     }
 
     fn render_block(
@@ -160,18 +135,8 @@ impl Hooks for VisibleBarriers {
     }
 
     fn get_light(&self, _host: &dyn ClientHost, pos: NativeBlockPos, world: &NativeWorld) -> Light {
-        if get_bool(SettingKey::Fullbright) {
-            return Light::max();
-        }
+        // No fullbright - just return the world's light
         world.get_light(pos)
-    }
-
-    fn modify_fov(&self, _host: &dyn ClientHost, base_fov: f32) -> f32 {
-        if get_bool(SettingKey::ZoomHeld) {
-            let base_zoom = get_float(SettingKey::BaseZoom) as f32;
-            return base_fov / base_zoom;
-        }
-        base_fov
     }
 }
 
