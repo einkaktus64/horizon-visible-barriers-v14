@@ -46,9 +46,13 @@ jobs:
           ${{ runner.os }}-cargo-
 
     - name: Install Horizon toolchain
+      timeout-minutes: 10
       run: |
-        # Install horizon-mod via cargo from gitlab (public repo)
+        set -e
+        echo "Installing cargo-horizon-mod from GitLab..."
         cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod
+        echo "Installation complete, checking version:"
+        cargo horizon-mod --version
 
     - name: Build mod for stable Horizon
       run: |
