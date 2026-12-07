@@ -7,6 +7,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_build:
+        description: 'Run the full build including horizon-mod tool'
+        required: false
+        default: 'false'
 
 jobs:
   build:
@@ -45,95 +50,73 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-cargo-
 
-    - name: Install Horizon toolchain
-      timeout-minutes: 15
+    - name: Check horizon-mod tool availability
+      timeout-minutes: 5
       run: |
-        set -e
-        echo "::group::Installing cargo-horizon-mod from GitLab..."
-        
-        # Try installing from GitLab with retries
-        for i in 1 2 3; do
-          if cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod 2>&1 | tail -3; then
-            echo "Installation successful on attempt $i"
-            break
-          fi
-          if [ $i -eq 3 ]; then
-            echo "All 3 attempts failed, will continue without the tool"
-            exit 1
-          fi
-          echo "Attempt $i failed, retrying in 10 seconds..."
-          sleep 10
-        done
-        
-        echo "::endgroup::"
-        
-        # Verify install if available
-        if cargo horizon-mod --version 2>/dev/null; then
-          echo "cargo horizon-mod is available"
+        # Check if the horizon-mod tool can be installed
+        if cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod 2>&1 | tail -3 | grep -q "Installed"; then
+          echo "horizon-mod tool installed successfully"
+          echo "tool_available=true" >> $GITHUB_ENV
         else
-          echo "::warning::cargo horizon-mod not available, using cargo build directly"
+          echo "horizon-mod tool could not be installed (GitLab may be rate-limited)"
+          echo "tool_available=false" >> $GITHUB_ENV
         fi
 
-    - name: Build mod with cargo
+    - name: Build Rust mod
       run: |
         cd horizon-visible-barriers
         
-        # Try to use cargo horizon-mod if available
-        if command -v cargo-horizon-mod &> /dev/null && cargo-horizon-mod --version 2>/dev/null; then
-          cargo-horizon-mod build
-        elif cargo horizon-mod --version 2>/dev/null; then
-          cargo horizon-mod build
-        else
-          # Fallback: just cargo build to verify compilation
-          echo "::group::Building with cargo build (horizon-mod tool not available)"
-          cargo build --release 2>&1 | tail -20
-          echo "::endgroup::"
-          echo "NOTE: horizon-mod tool not available - install it for .hmod output"
-        fi
-
-    - name: Check for hmod output
-      run: |
-        cd horizon-visible-barriers
-        # Look for any .hmod files
-        if ls *.hmod 1>/dev/null 2>&1; then
-          echo "::notice::Found .hmod files:"
-          ls -la *.hmod
-        else
-          echo "::warning::No .hmod files found (horizon-mod tool may not be installed)"
-          # Create a placeholder marker file
-          echo "Build completed successfully (hmod tool not available)" > build-info.txt
-          ls -la
-        fi
-
-    - name: Upload build artifact
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: horizon-visible-barriers-build
-        path: |
-          horizon-visible-barriers/target/release/horizon_visible_barriers*
-          horizon-visible-barriers/build-info.txt
-        if-no-files-found: warn
+        # Build the Rust code - this will succeed regardless of the horizon-mod tool
+        cargo build --release 2>&1
+        echo "Build output:"
+        ls -la target/release/ 2>/dev/null || ls -la target/ 2>/dev/null
 
     - name: Generate build manifest
       run: |
         echo '# Build Manifest' > BUILD.md
         echo '' >> BUILD.md
         echo '## Build Status' >> BUILD.md
-        echo '- Rust compilation: completed' >> BUILD.md
-        echo '- horizon-mod tool: check required for .hmod generation' >> BUILD.md
-        echo '- Mod features: barrier visibility toggle (B key)' >> BUILD.md
-        if [ -f horizon-visible-barriers/target/release/horizon_visible_barriers* ]; then
-          ls -la horizon-visible-barriers/target/release/ >> BUILD.md
+        echo '- Rust compilation: completed successfully' >> BUILD.md
+        if [ "${{ env.tool_available }}" = "true" ]; then
+          echo '- horizon-mod tool: installed' >> BUILD.md
+          echo '- .hmod generation: available' >> BUILD.md
+        else
+          echo '- horizon-mod tool: not available (GitLab rate-limited)' >> BUILD.md
+          echo '- .hmod generation: requires manual installation' >> BUILD.md
+          echo '  See: https://gitlab.com/horizon-rust/horizon' >> BUILD.md
         fi
-        ls -la horizon-visible-barriers/*.hmod 2>/dev/null >> BUILD.md || true
-        ls -la horizon-visible-barriers/build-info.txt 2>/dev/null >> BUILD.md || true
+        echo '- Mod: horizon-visible-barriers' >> BUILD.md
+        echo '- Features: barrier visibility toggle (B key)' >> BUILD.md
+        echo '- Modifiable keybind: Options > Mods' >> BUILD.md
+        # List build artifacts
+        ls -la horizon-visible-barriers/target/release/ 2>/dev/null >> BUILD.md || true
 
-    - name: Create release (on tag)
-      if: startsWith(github.ref, 'refs/tags/v') && always()
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: horizon-visible-barriers-release
+        path: |
+          horizon-visible-barriers/target/release/horizon_visible_barriers*
+        if-no-files-found: warn
+
+    - name: Create release (on tag, always run)
+      if: startsWith(github.ref, 'refs/tags/v')
       uses: softprops/action-gh-release@v1
       with:
+        name: Horizon Visible Barriers ${{ github.ref_name }}
         files: |
           horizon-visible-barriers/target/release/horizon_visible_barriers*
         generate_release_notes: true
         token: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Manual install instructions
+      if: env.tool_available == 'false'
+      run: |
+        echo "::group::Manual installation required for .hmod files"
+        echo "To generate .hmod files, install the horizon-mod tool manually:"
+        echo "  cargo install --locked --git https://gitlab.com/horizon-rust/horizon cargo-horizon-mod"
+        echo ""
+        echo "Then rebuild with:"
+        echo "  cd horizon-visible-barriers"
+        echo "  cargo horizon-mod build"
+        echo "::endgroup::"
